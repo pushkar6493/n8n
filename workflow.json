@@ -1,0 +1,163 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1s_jcfEKf7H5L43HoO3ePpcdXGVEdL5oSTZpJQ5gXqWU",
+          "mode": "list",
+          "cachedResultName": "My Appointment Agent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1s_jcfEKf7H5L43HoO3ePpcdXGVEdL5oSTZpJQ5gXqWU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1766839560,
+          "mode": "list",
+          "cachedResultName": "Form responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1s_jcfEKf7H5L43HoO3ePpcdXGVEdL5oSTZpJQ5gXqWU/edit#gid=1766839560"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        288
+      ],
+      "id": "2e43295f-348e-4107-a969-fe0859c5db3b",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "bkURowuZjw2cO0Pw",
+          "name": "Google Sheets Trigger account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "Acknowledgement from My First AI Bot",
+        "message": "=Hi {{ $json.Name }}\n\nYour appointment is confirmed.\n\nPlease note any special instructions or changes that may apply during this time.\n\nBest regards",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        192
+      ],
+      "id": "d4f0c2d8-76b8-4e27-8ceb-c0fe5c027d77",
+      "name": "Send a message",
+      "webhookId": "d50b735d-c678-493d-bd3e-03e53326a90c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "MjEuAOmVjeJecJdR",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        144,
+        384
+      ],
+      "id": "b0d724a3-f2b2-43f4-aad1-9e986520e55a",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ DateTime.fromMillis(($json.Date - 25569) * 86400 * 1000).toISO() }}",
+              "rightValue": "={{ $now.toISO() }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "afterOrEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "4d10fc38-0905-4867-9e37-43792ca187d4",
+      "name": "Check if Future Appointment",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -80,
+        288
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Check if Future Appointment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "Check if Future Appointment": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "381d7fd1-272e-4762-8975-8469a264cf8c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "893844dd19d58a423510c96fca6981879016269b254c3aea861a1361b1315720"
+  },
+  "id": "kL4niwrLLAyJRtTv",
+  "tags": []
+}
